@@ -1,5 +1,18 @@
+const crypto = require("crypto");
+const { gtmSnippet } = require("./src/utils/gtmSnippet");
+
 /** @type {import('next').NextConfig} */
-const isDev = process.env.NODE_ENV !== "production";
+// VAPT #142804: only `next dev` may ever get 'unsafe-eval'. Matching
+// "=== development" (rather than "!== production") means an unset or custom
+// NODE_ENV on a server can no longer leak it into a production CSP.
+const isDev = process.env.NODE_ENV === "development";
+
+// SHA-256 of the inline GTM loader rendered by pages/_app.js. Lets script-src
+// drop 'unsafe-inline'. Derived from the same string that is rendered.
+const gtmSnippetHash = `'sha256-${crypto
+	.createHash("sha256")
+	.update(gtmSnippet, "utf8")
+	.digest("base64")}'`;
 
 const nextConfig = {
 	reactStrictMode: false,
@@ -126,20 +139,24 @@ const nextConfig = {
 				source: "/(.*)", // applies to all routes
 				headers: [
 					{
-						// Notes on the directives that remain (VAPT #5):
-						// - script-src 'unsafe-inline': required by the inline GTM
-						//   loader in pages/_app.js (next/script, dangerouslySetInnerHTML)
-						//   and by inline scripts GTM-managed tags may inject. Removing it
-						//   needs a per-request nonce (middleware + dynamic rendering) or
-						//   a hash of the GTM snippet.
-						// - script-src 'unsafe-eval': only needed by `next dev` (React
-						//   Refresh), so it is added in development only. Production
-						//   builds do not use eval. If a GTM container uses Custom
-						//   JavaScript variables/templates this must be re-verified.
-						// - style-src 'unsafe-inline': required for React style={{}}
-						//   attributes and inline styles set at runtime by GSAP, Swiper,
-						//   Lenis and lightGallery; nonces/hashes cannot cover style
-						//   attributes.
+						// Notes on the CSP (VAPT #5, #142804):
+						// - script-src has no 'unsafe-inline'. The only executable inline
+						//   script is the GTM loader injected by next/script in
+						//   pages/_app.js; it is allowed by SHA-256 hash (see
+						//   src/utils/gtmSnippet.js). JSON-LD and __NEXT_DATA__ are
+						//   non-executable data blocks and are not governed by script-src.
+						//   Scripts GTM itself loads by URL still need their host listed
+						//   below. GTM Custom HTML tags that carry INLINE code are blocked
+						//   by this policy; check the GTM container before deploying.
+						// - script-src has no 'unsafe-eval' in production; it is added for
+						//   `next dev` only (React Refresh needs it).
+						// - 'wasm-unsafe-eval' permits WebAssembly compilation only, not
+						//   eval()/Function().
+						// - style-src is split: <style> elements (style-src-elem) no longer
+						//   allow 'unsafe-inline'. Only style="" attributes
+						//   (style-src-attr) do, because React style={{}}, GSAP, Swiper,
+						//   Lenis and lightGallery write style attributes that hashes and
+						//   nonces cannot cover. Attributes cannot execute script.
 						// - The Strapi origin is intentionally not in default-src: the
 						//   browser only loads Strapi media from the public CMS host
 						//   (already in img-src/media-src), while server-side fetches via
@@ -148,8 +165,10 @@ const nextConfig = {
 						value: `
 							default-src 'self';
 							media-src 'self' https://svatantracms.tinglabs.in;
-							script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${isDev ? "'unsafe-eval'" : ""} https://www.clarity.ms/ https://googleads.g.doubleclick.net/ https://connect.facebook.net/ https://www.googletagmanager.com/ https://www.youtube.com https://s.ytimg.com https://maps.googleapis.com https://maps.gstatic.com;
-							style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com https://maps.gstatic.com;
+							script-src 'self' ${gtmSnippetHash} 'wasm-unsafe-eval' ${isDev ? "'unsafe-eval' 'unsafe-inline'" : ""} https://www.clarity.ms/ https://googleads.g.doubleclick.net/ https://connect.facebook.net/ https://www.googletagmanager.com/ https://www.youtube.com https://s.ytimg.com https://maps.googleapis.com https://maps.gstatic.com;
+							style-src 'self' https://fonts.googleapis.com https://maps.googleapis.com https://maps.gstatic.com;
+							style-src-elem 'self' https://fonts.googleapis.com https://maps.googleapis.com https://maps.gstatic.com;
+							style-src-attr 'unsafe-inline';
 							img-src 'self' data: https://www.google.co.in/ https://www.googletagmanager.com/ https://svatantracms.tinglabs.in https://img.youtube.com https://i.ytimg.com https://maps.googleapis.com https://maps.gstatic.com https://*.google.com https://*.ggpht.com https://www.svatantramicrofin.com http://svatantramicrofin.com;
 							font-src 'self' data: https://fonts.gstatic.com https://maps.gstatic.com;
 							connect-src 'self' https://cdn.jsdelivr.net/ https://f.clarity.ms/ https://svatantracms.tinglabs.in https://analytics.google.com/ https://www.youtube.com https://maps.googleapis.com https://www.google.com/ https://unpkg.com;

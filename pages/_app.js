@@ -12,6 +12,7 @@ import OrganizationSchema from "@/components/Seo/OrganizationSchema";
 // UTILS //
 import SmoothScrolling from "@/utils/SmoothScrolling";
 import canonicalUrl from "@/utils/CanonicalUrl";
+import { GTM_ID, gtmSnippet } from "@/utils/gtmSnippet";
 
 // STYLES //
 import "@/styles/globals/globals.scss";
@@ -50,25 +51,16 @@ export default function MyApp({ Component, pageProps, router }) {
 			<Script
 				id="gtm-script"
 				strategy="afterInteractive"
-				dangerouslySetInnerHTML={{
-					__html: `
-						(function(w,d,s,l,i){w[l]=w[l]||[];
-						w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});
-						var f=d.getElementsByTagName(s)[0],
-						j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-						j.async=true;
-						j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-						f.parentNode.insertBefore(j,f);
-						})(window,document,'script','dataLayer','GTM-W5Z474C');
-					`,
-				}}
+				// Text is hashed into the CSP script-src in next.config.js, so it
+				// must come from the shared module and not be edited inline here.
+				dangerouslySetInnerHTML={{ __html: gtmSnippet }}
 			/>
 			{/* End Google Tag Manager */}
 
 			{/* Google Tag Manager (noscript) */}
 			<noscript>
 				<iframe
-					src="https://www.googletagmanager.com/ns.html?id=GTM-W5Z474C"
+					src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
 					height="0"
 					width="0"
 					style={{ display: "none", visibility: "hidden" }}
