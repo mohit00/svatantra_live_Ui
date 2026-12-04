@@ -1,4 +1,5 @@
 // MODULES //
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 // COMPONENTS //
 import Footer from "@/components/Footer";
@@ -37,24 +38,52 @@ import {
 
 /** getStaticPaths */
 export async function getStaticPaths() {
-	const { data: insights } = await pressRelease();
+	const response = await pressRelease();
+	const releases = Array.isArray(response?.data) ? response.data : [];
 
-	const paths = insights.map((post) => ({
-		params: { slug: post.slug || "test" },
-	}));
+	// Strapi answers errors as { data: null, error: {...} }; `paths` must still be an array,
+	// so prerender nothing and let fallback build the pages on demand, but say so in the build log.
+	if (!Array.isArray(response?.data)) {
+		const reason = response?.error
+			? `${response.error.status} ${response.error.name}: ${response.error.message}`
+			: `data is ${response?.data === null ? "null" : typeof response?.data}`;
+		console.warn(`[press-release] getStaticPaths: no press release list from Strapi (${reason}); none prerendered`);
+	}
 
-	// We'll prerender only these paths at build time.
-	// { fallback: false } means other routes should 404.
+	// Only real slugs: entries without one are skipped, never given a made-up slug
+	const paths = releases
+		.map((release) => release?.slug)
+		.filter((slug) => typeof slug === "string" && slug.trim() !== "")
+		.map((slug) => ({ params: { slug } }));
+
+	// We'll prerender only these paths at build time; fallback: true builds others on first request.
 	return { paths, fallback: true };
 }
 
 /** getStaticProps */
 export async function getStaticProps({ params }) {
-	const { data: insights } = await getPressReleaseBySlug(params.slug);
+	const response = await getPressReleaseBySlug(params?.slug);
+
+	// Strapi answers errors as { data: null, error: {...} }; that is a failure, not "no such press release"
+	if (!Array.isArray(response?.data)) {
+		const reason = response?.error
+			? `${response.error.status} ${response.error.name}: ${response.error.message}`
+			: `data is ${response?.data === null ? "null" : typeof response?.data}`;
+		console.warn(`[press-release] ${params?.slug}: no press release data from Strapi (${reason})`);
+
+		// After the build (ISR revalidation) keep serving the last good page instead of replacing it with
+		// empty fallback content: Next keeps the previous version when getStaticProps throws.
+		if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
+			throw new Error(`[press-release] ${params?.slug} not regenerated: Strapi ${reason}`);
+		}
+	}
+
+	// A valid answer without this slug keeps the existing behaviour ({ error: true } page)
+	const release = Array.isArray(response?.data) ? response.data[0] : undefined;
 	// const { data: related } = await getAllBlogs(insights[0]?.type, params.slug);
 
 	return {
-		props: { data: insights[0] || { error: true } },
+		props: { data: release || { error: true } },
 		// Next.js will invalidate the cache when a
 		// request comes in, at most once every 60 seconds.
 		revalidate: 60,
