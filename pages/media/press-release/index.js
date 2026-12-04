@@ -1,5 +1,6 @@
 /* eslint-disable require-jsdoc */
 // MODULES //
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 // COMPONENTS //
 import Footer from "@/components/Footer";
@@ -24,7 +25,25 @@ import { pressRelease } from "@/services/PressReleaseService";
 
 /** getOurLeaderships */
 export const getStaticProps = async (context) => {
-	const pressReleaseData = await pressRelease();
+	const response = await pressRelease();
+
+	// Strapi answers errors as { data: null, error: {...} }; never treat that as an (empty) list silently
+	if (!Array.isArray(response?.data)) {
+		const reason = response?.error
+			? `${response.error.status} ${response.error.name}: ${response.error.message}`
+			: `data is ${response?.data === null ? "null" : typeof response?.data}`;
+		console.warn(`[press-release] listing: no press release list from Strapi (${reason})`);
+
+		// After the build (ISR revalidation) keep serving the last good listing instead of replacing it with
+		// an empty one: Next keeps the previous version when getStaticProps throws during revalidation.
+		if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
+			throw new Error(`[press-release] listing not regenerated: Strapi ${reason}`);
+		}
+	}
+
+	// A valid answer is passed through unchanged (data and meta); during the build an unusable answer
+	// still produces a valid, empty listing so the build can finish
+	const pressReleaseData = Array.isArray(response?.data) ? response : { data: [] };
 	return { props: { pressReleaseData }, revalidate: 60 };
 };
 
@@ -68,7 +87,7 @@ export default function PressReleasePage({ pressReleaseData }) {
 			link: "/blogs-inside",
 		},
 	];
-	const sortedData = [...pressReleaseData.data].sort((a, b) => {
+	const sortedData = [...(pressReleaseData?.data ?? [])].sort((a, b) => {
 		return new Date(b.date) - new Date(a.date);
 	});
 	return (
