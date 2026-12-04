@@ -1,4 +1,5 @@
 // MODULES //
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 // COMPONENTS //
 import Footer from "@/components/Footer";
@@ -53,6 +54,22 @@ export async function getStaticPaths() {
 /** getStaticProps */
 export async function getStaticProps({ params }) {
 	const response = await getEventsBySlug(params?.slug);
+
+	// Strapi answers errors as { data: null, error: {...} }; that is a failure, not "no such event"
+	if (!Array.isArray(response?.data)) {
+		const reason = response?.error
+			? `${response.error.status} ${response.error.name}: ${response.error.message}`
+			: `data is ${response?.data === null ? "null" : typeof response?.data}`;
+		console.warn(`[events] ${params?.slug}: no event data from Strapi (${reason})`);
+
+		// After the build (ISR revalidation) keep serving the last good page instead of replacing it with
+		// empty fallback content: Next keeps the previous version when getStaticProps throws.
+		if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
+			throw new Error(`[events] ${params?.slug} not regenerated: Strapi ${reason}`);
+		}
+	}
+
+	// A valid answer without this slug keeps the existing behaviour ({ error: true } page)
 	const event = Array.isArray(response?.data) ? response.data[0] : undefined;
 	// const { data: related } = await getAllBlogs(insights[0]?.type, params.slug);
 
