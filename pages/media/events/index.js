@@ -1,6 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 // MODULES //
 import { useEffect, useState, useRef } from "react";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 // COMPONENTS //
 import MetaTags from "@/components/MetaTags";
@@ -26,7 +27,24 @@ import { getEvents } from "@/services/eventsService";
 
 /** getOurLeaderships */
 export const getStaticProps = async (context) => {
-	const eventsAllData = await getEvents();
+	const response = await getEvents();
+
+	// Strapi answers errors as { data: null, error: {...} }; never treat that as an (empty) event list silently
+	if (!Array.isArray(response?.data)) {
+		const reason = response?.error
+			? `${response.error.status} ${response.error.name}: ${response.error.message}`
+			: `data is ${response?.data === null ? "null" : typeof response?.data}`;
+		console.warn(`[events] listing: no event list from Strapi (${reason})`);
+
+		// After the build (ISR revalidation) keep serving the last good page instead of replacing it with
+		// an empty one: Next keeps the previous version when getStaticProps throws during revalidation.
+		if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
+			throw new Error(`[events] listing not regenerated: Strapi ${reason}`);
+		}
+	}
+
+	// During the build an unusable answer still produces a valid, empty listing so the build can finish
+	const eventsAllData = { data: Array.isArray(response?.data) ? response.data : [] };
 	return { props: { eventsAllData }, revalidate: 60 };
 };
 
@@ -88,7 +106,7 @@ export default function events({ eventsAllData }) {
 
 						<div className={`${styles.content_main_wrap} pt_40`}>
 							<div className={`${styles.box_wrap}`}>
-								{eventsAllData?.data.map((item, ind) => {
+								{eventsAllData?.data?.map((item, ind) => {
 									return (
 										<div className={`${styles.box_item}`} key={ind}>
 											<img
