@@ -28,24 +28,36 @@ import { getEvents, getEventsBySlug } from "@/services/eventsService";
 
 /** getStaticPaths */
 export async function getStaticPaths() {
-	const { data: insights } = await getEvents();
+	const response = await getEvents();
+	const events = Array.isArray(response?.data) ? response.data : [];
 
-	const paths = insights?.map((post) => ({
-		params: { slug: post?.slug || "test" },
-	}));
+	// Strapi answers errors as { data: null, error: {...} }; `paths` must still be an array,
+	// so prerender nothing and let fallback build the pages on demand, but say so in the build log.
+	if (!Array.isArray(response?.data)) {
+		const reason = response?.error
+			? `${response.error.status} ${response.error.name}`
+			: `data is ${response?.data === null ? "null" : typeof response?.data}`;
+		console.warn(`[events] getStaticPaths: no event list from Strapi (${reason}); no event pages prerendered`);
+	}
 
-	// We'll prerender only these paths at build time.
-	// { fallback: false } means other routes should 404.
+	// Only real slugs: entries without one are skipped, never given a made-up slug
+	const paths = events
+		.map((event) => event?.slug)
+		.filter((slug) => typeof slug === "string" && slug.trim() !== "")
+		.map((slug) => ({ params: { slug } }));
+
+	// We'll prerender only these paths at build time; fallback: true builds others on first request.
 	return { paths, fallback: true };
 }
 
 /** getStaticProps */
 export async function getStaticProps({ params }) {
-	const { data: insights } = await getEventsBySlug(params?.slug);
+	const response = await getEventsBySlug(params?.slug);
+	const event = Array.isArray(response?.data) ? response.data[0] : undefined;
 	// const { data: related } = await getAllBlogs(insights[0]?.type, params.slug);
 
 	return {
-		props: { data: insights[0] || { error: true } },
+		props: { data: event || { error: true } },
 		// Next.js will invalidate the cache when a
 		// request comes in, at most once every 60 seconds.
 		revalidate: 60,
