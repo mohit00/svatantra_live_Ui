@@ -1,0 +1,647 @@
+@import "../helpers/helpers.scss";
+
+// Digital Media Kit (/media-kit). Scoped to this page; uses the site's tokens, type scale and
+// breakpoints (1199 / 991 / 767 / 575 px). Every section spans the full site container so all
+// blocks share the same left and right edges; spacing uses one scale (80 / 64 / 48 px sections,
+// 32 px heading gap, 24 / 16 px grid gaps).
+
+.MediaKitPage {
+	overflow-x: clip;
+
+	// ---------- shared rhythm ----------
+	.section {
+		padding-top: 80px;
+		scroll-margin-top: 140px;
+		@media (max-width: 991px) {
+			padding-top: 64px;
+			scroll-margin-top: 100px;
+		}
+		@media (max-width: 767px) {
+			padding-top: 48px;
+		}
+	}
+	.lastSection {
+		padding-bottom: 80px;
+		@media (max-width: 991px) {
+			padding-bottom: 64px;
+		}
+		@media (max-width: 767px) {
+			padding-bottom: 48px;
+		}
+	}
+	.sectionTitle {
+		padding-bottom: 32px;
+		@media (max-width: 767px) {
+			padding-bottom: 24px;
+		}
+	}
+	.sectionHead {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 8px 32px;
+		padding-bottom: 32px;
+		@media (max-width: 767px) {
+			padding-bottom: 24px;
+		}
+	}
+	.muted {
+		opacity: 0.7;
+	}
+
+	// ---------- 1. Page heading (directly under the breadcrumb; no banner) ----------
+	.firstSection {
+		padding-top: 48px;
+		@media (max-width: 991px) {
+			padding-top: 40px;
+		}
+		@media (max-width: 767px) {
+			padding-top: 32px;
+		}
+	}
+
+	// ---------- 2. Company Overview: one continuous full-width column on the page background ----------
+	.overview {
+		width: 100%;
+		p {
+			line-height: 1.75;
+			padding-bottom: 22px;
+			@media (max-width: 767px) {
+				line-height: 1.7;
+				padding-bottom: 18px;
+			}
+			&:last-child {
+				padding-bottom: 0;
+			}
+		}
+	}
+
+	// ---------- 3. At a glance: six identical cards ----------
+	.statsPanel {
+		background-color: #efe4dc;
+		border-radius: 16px;
+		padding: 16px;
+		@media (max-width: 767px) {
+			padding: 12px;
+		}
+	}
+	.stats {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-rows: 1fr; // every card the same height as the tallest
+		gap: 16px;
+		@media (max-width: 767px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+	}
+	.statBox {
+		min-height: 150px;
+		border-radius: 12px;
+		padding: 28px;
+		background: linear-gradient(120deg, rgba(82, 134, 195, 1) 0%, rgba(40, 89, 169, 1) 43%);
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 10px;
+		min-width: 0;
+		@media (max-width: 991px) {
+			padding: 24px 20px;
+		}
+		@media (max-width: 767px) {
+			min-height: 120px;
+			padding: 18px 14px;
+			gap: 6px;
+		}
+	}
+	.statValue {
+		font-family: var(--font_secondary);
+		font-weight: 700;
+		font-size: 32px;
+		line-height: 1.15;
+		overflow-wrap: anywhere;
+		@media (max-width: 1199px) {
+			font-size: 28px;
+		}
+		@media (max-width: 991px) {
+			font-size: 24px;
+		}
+		@media (max-width: 767px) {
+			font-size: 19px;
+		}
+	}
+	.statLabel {
+		opacity: 0.9;
+	}
+	.statNote {
+		padding: 16px 4px 4px;
+		@media (max-width: 767px) {
+			padding: 12px 2px 2px;
+		}
+	}
+
+	// ---------- 4. FAQs: full-width rows, number / question / icon on one grid ----------
+	$faq-pad-x: 28px;
+	$faq-num-w: 40px;
+	$faq-gap: 16px;
+	$faq-pad-x-m: 16px;
+	$faq-num-w-m: 26px;
+	$faq-gap-m: 10px;
+
+	.faqList {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.faqItem {
+		background-color: var(--color_white);
+		border: 1px solid rgba(0, 0, 0, 0.06);
+		border-radius: 12px;
+		transition: border-color 0.2s ease;
+		&.faqOpen {
+			border-color: rgba(3, 78, 162, 0.35);
+		}
+	}
+	.faqHeading {
+		margin: 0;
+	}
+	.faqButton {
+		width: 100%;
+		display: grid;
+		grid-template-columns: $faq-num-w minmax(0, 1fr) 28px;
+		align-items: center;
+		gap: $faq-gap;
+		padding: 22px $faq-pad-x;
+		min-height: 64px;
+		background: none;
+		border: 0;
+		border-radius: 12px;
+		text-align: left;
+		cursor: pointer;
+		font-size: 18px;
+		line-height: 1.4;
+		@media (max-width: 767px) {
+			grid-template-columns: $faq-num-w-m minmax(0, 1fr) 24px;
+			gap: $faq-gap-m;
+			padding: 16px $faq-pad-x-m;
+			font-size: 16px;
+		}
+		&:focus-visible {
+			outline: 2px solid var(--color_secondary);
+			outline-offset: 2px;
+		}
+	}
+	.faqNumber {
+		color: var(--color_primary);
+		font-family: var(--font_secondary);
+		font-weight: 700;
+		font-size: 16px;
+		@media (max-width: 767px) {
+			font-size: 14px;
+		}
+	}
+	.faqIcon {
+		width: 28px;
+		height: 28px;
+		@media (max-width: 767px) {
+			width: 24px;
+			height: 24px;
+		}
+	}
+	// smooth expand/collapse; collapsed answers are hidden from focus and screen readers
+	.faqPanel {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
+		transition: grid-template-rows 0.3s ease, visibility 0s linear 0.3s;
+	}
+	.faqPanelInner {
+		overflow: hidden;
+		// answers start under the question text, not under the number
+		padding: 0 ($faq-pad-x + 28px + $faq-gap) 0 ($faq-pad-x + $faq-num-w + $faq-gap);
+		@media (max-width: 767px) {
+			padding: 0 $faq-pad-x-m 0 ($faq-pad-x-m + $faq-num-w-m + $faq-gap-m);
+		}
+		p,
+		ul {
+			opacity: 0.85;
+			line-height: 1.6;
+			padding-bottom: 14px;
+		}
+		ul {
+			list-style: disc;
+			padding-left: 20px;
+			margin: 0;
+		}
+		li + li {
+			padding-top: 8px;
+		}
+		> :last-child {
+			padding-bottom: 24px;
+		}
+	}
+	.faqOpen .faqPanel {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		transition: grid-template-rows 0.3s ease, visibility 0s linear 0s;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.faqPanel,
+		.faqOpen .faqPanel,
+		.faqItem {
+			transition: none;
+		}
+	}
+
+	// FAQs 4-16: revealed by "Read More" with the same smooth grid-rows technique as the answers
+	.faqMore {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
+		transition: grid-template-rows 0.35s ease, visibility 0s linear 0.35s;
+	}
+	.faqMoreOpen {
+		grid-template-rows: 1fr;
+		visibility: visible;
+		transition: grid-template-rows 0.35s ease, visibility 0s linear 0s;
+	}
+	.faqMoreInner {
+		min-height: 0;
+		overflow: hidden;
+		// room for the 2px focus outline (offset 2px) so it isn't clipped by overflow:hidden
+		margin: 0 -4px;
+		padding: 0 4px;
+		.faqList {
+			padding: 12px 0 4px;
+		}
+	}
+	.faqToggleRow {
+		display: flex;
+		justify-content: center;
+		padding-top: 28px;
+		@media (max-width: 767px) {
+			padding-top: 20px;
+		}
+	}
+	// same look as the site's secondary (pill) button
+	.faqToggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 48px;
+		padding: 0 28px;
+		border: 1px solid #2859a9;
+		border-radius: 50px;
+		background-color: #2859a9;
+		color: var(--color_white);
+		font-family: var(--font_secondary);
+		font-size: 14px;
+		letter-spacing: 2px;
+		cursor: pointer;
+		transition: background-color 0.3s ease, color 0.3s ease;
+		&:hover {
+			background-color: var(--color_white);
+			color: var(--color_secondary);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--color_secondary);
+			outline-offset: 3px;
+		}
+	}
+	// chevron: points down for "Read More", up for "Read Less"
+	.faqToggleIcon {
+		width: 8px;
+		height: 8px;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		transform: translateY(-2px) rotate(45deg);
+		transition: transform 0.3s ease;
+	}
+	.faqToggleOpen .faqToggleIcon {
+		transform: translateY(2px) rotate(-135deg);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.faqMore,
+		.faqMoreOpen,
+		.faqToggle,
+		.faqToggleIcon {
+			transition: none;
+		}
+	}
+
+	// ---------- 5. Leadership: two equal cards per row (photo beside name, designation, profile) ----------
+	.leaders {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+		@media (max-width: 991px) {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+		@media (max-width: 575px) {
+			gap: 16px;
+		}
+	}
+	.leaderCard {
+		background-color: var(--color_white);
+		border-radius: 16px;
+		padding: 28px;
+		min-width: 0;
+		display: grid;
+		grid-template-columns: 190px minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		grid-template-areas: "img body" "img profile";
+		column-gap: 28px;
+		align-items: start;
+		@media (max-width: 1199px) {
+			grid-template-columns: 160px minmax(0, 1fr);
+			padding: 24px;
+			column-gap: 24px;
+		}
+		@media (max-width: 991px) {
+			grid-template-columns: 180px minmax(0, 1fr);
+		}
+		// phones: photo beside name/designation, profile full width underneath
+		@media (max-width: 575px) {
+			grid-template-columns: 96px minmax(0, 1fr);
+			grid-template-rows: auto auto;
+			grid-template-areas: "img body" "profile profile";
+			column-gap: 14px;
+			align-items: center;
+			padding: 16px;
+		}
+	}
+	.leaderImg {
+		grid-area: img;
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+			aspect-ratio: 450 / 505;
+			object-fit: cover;
+			border-radius: 12px;
+			@media (max-width: 575px) {
+				border-radius: 10px;
+			}
+		}
+	}
+	.leaderBody {
+		grid-area: body;
+		padding-bottom: 16px;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+		@media (max-width: 575px) {
+			padding-bottom: 0;
+			border-bottom: 0;
+		}
+	}
+	.leaderName {
+		font-size: 24px;
+		line-height: 1.25;
+		padding-bottom: 6px;
+		@media (max-width: 1199px) {
+			font-size: 22px;
+		}
+		@media (max-width: 575px) {
+			font-size: 19px;
+		}
+	}
+	.leaderRole {
+		color: var(--color_primary);
+		font-weight: 500;
+	}
+	.leaderProfile {
+		grid-area: profile;
+		padding-top: 16px;
+		font-size: 16px;
+		line-height: 1.7;
+		opacity: 0.85;
+		@media (max-width: 1199px) {
+			font-size: 15px;
+		}
+		@media (max-width: 575px) {
+			margin-top: 14px;
+			padding-top: 14px;
+			border-top: 1px solid rgba(0, 0, 0, 0.08);
+			font-size: 14px;
+			line-height: 1.6;
+		}
+	}
+
+	// ---------- 6. Media gallery ----------
+	.galleryGroup + .galleryGroup {
+		padding-top: 48px;
+		@media (max-width: 767px) {
+			padding-top: 36px;
+		}
+	}
+	.groupTitle {
+		padding-bottom: 20px;
+	}
+
+	// A. logos: two equal cards, each variant with its SVG and PNG downloads
+	.logoGrid {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+		@media (max-width: 767px) {
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+	}
+	.logoCard {
+		background-color: var(--color_white);
+		border-radius: 16px;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.logoPreview {
+		background-color: var(--color_seashell);
+		margin: 12px 12px 0;
+		border-radius: 10px;
+		height: 200px;
+		display: grid;
+		place-items: center;
+		padding: 24px;
+		@media (max-width: 991px) {
+			height: 160px;
+		}
+		@media (max-width: 767px) {
+			height: 140px;
+		}
+		img {
+			display: block;
+			width: 70%;
+			max-width: 340px;
+			height: auto;
+		}
+	}
+	.logoPreviewDark {
+		background-color: var(--color_primary);
+	}
+	.logoInfo {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 16px;
+		padding: 20px 24px 24px;
+		@media (max-width: 767px) {
+			padding: 16px 16px 20px;
+		}
+	}
+	.downloadRow {
+		display: flex;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.downloadBtn {
+		display: inline-flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 48px;
+		padding: 6px 16px;
+		border: 1px solid var(--color_secondary);
+		border-radius: 8px;
+		color: var(--color_secondary);
+		text-decoration: none;
+		transition: background-color 0.2s ease, color 0.2s ease;
+		&:hover {
+			background-color: var(--color_secondary);
+			color: var(--color_white);
+		}
+		&:focus-visible {
+			outline: 2px solid var(--color_secondary);
+			outline-offset: 2px;
+		}
+	}
+	.downloadFormat {
+		font-weight: 700;
+		font-size: 14px;
+		line-height: 1.2;
+		&::before {
+			content: "↓ ";
+		}
+	}
+	.downloadDetail {
+		font-size: 12px;
+		line-height: 1.3;
+		opacity: 0.85;
+	}
+
+	// B. spokesperson photographs (cards render only once approved files are supplied)
+	.photoGrid {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 24px;
+		@media (max-width: 991px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		@media (max-width: 575px) {
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+	}
+	.photoCard {
+		background-color: var(--color_white);
+		border-radius: 16px;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.photoPreview img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 450 / 505;
+		object-fit: cover;
+	}
+	.photoInfo {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		padding: 16px 20px 20px;
+		.downloadBtn {
+			margin-top: auto;
+		}
+	}
+	.availability {
+		background-color: var(--color_white);
+		border-radius: 12px;
+		padding: 20px 24px;
+		line-height: 1.6;
+		@media (max-width: 767px) {
+			padding: 16px;
+		}
+		a {
+			color: var(--color_secondary);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	// ---------- 7. Media contact: three equal cards ----------
+	.contactList {
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+		@media (max-width: 767px) {
+			grid-template-columns: 1fr;
+			gap: 12px;
+		}
+	}
+	.contactItem {
+		background-color: var(--color_white);
+		border-radius: 16px;
+		padding: 24px 28px;
+		min-width: 0;
+		@media (max-width: 767px) {
+			padding: 18px 20px;
+		}
+		dt {
+			padding-bottom: 8px;
+			opacity: 0.7;
+		}
+		dd {
+			margin: 0;
+			overflow-wrap: anywhere;
+		}
+		a {
+			color: var(--color_secondary);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+	}
+	.tbc {
+		font-style: italic;
+		opacity: 0.6;
+	}
+}
+
+.overviewNote {
+    width: 100%;
+    margin-top: 12px;
+    line-height: 1.7;
+    font-size: 15px;
+    color: #333;
+}
