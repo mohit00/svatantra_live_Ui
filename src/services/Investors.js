@@ -13,7 +13,7 @@ export const getInvestors = async () => {
 /** Fetch Investors Slug Data */
 export const getInvestorsSlug = async (slug) => {
 	const req = await fetch(
-		`${process.env.STRAPI_DO_BASE_URL}/api/investor-categories?populate[0]=thumbnail&populate[1]=slugRow&populate[2]=slugRow.row&populate[3]=slugRow.row.media&populate[4]=slugRow.Category&populate[5]=slugRow.Category.row&populate[6]=slugRow.Category.row.media&filters[slug][$eq]=${slug}`,
+		`${process.env.STRAPI_DO_BASE_URL}/api/investor-categories?populate[0]=thumbnail&populate[1]=slugRow&populate[2]=slugRow.row&populate[3]=slugRow.row.media&populate[4]=slugRow.Category&populate[5]=slugRow.Category.row&populate[6]=slugRow.Category.row.media&populate[7]=slugRow.Category.Subcategorys&populate[8]=slugRow.Category.Subcategorys.newrows&populate[9]=slugRow.Category.Subcategorys.newrows.media&filters[slug][$eq]=${slug}`,
 		ServerHeaders
 	);
 	const res = await req.json();
@@ -24,7 +24,7 @@ export const getInvestorsSlug = async (slug) => {
 export const getInvestorsSlugInsideSlug = async (slug) => {
 	try {
 		const req = await fetch(
-			`${process.env.STRAPI_DO_BASE_URL}/api/investor-categories?populate[0]=thumbnail&populate[1]=slugRow&populate[2]=slugRow.row&populate[3]=slugRow.row.media&populate[4]=slugRow.Category&populate[5]=slugRow.Category.row&populate[6]=slugRow.Category.row.media`,
+			`${process.env.STRAPI_DO_BASE_URL}/api/investor-categories?populate[0]=thumbnail&populate[1]=slugRow&populate[2]=slugRow.row&populate[3]=slugRow.row.media&populate[4]=slugRow.Category&populate[5]=slugRow.Category.row&populate[6]=slugRow.Category.row.media&populate[7]=slugRow.Category.Subcategorys&populate[8]=slugRow.Category.Subcategorys.newrows&populate[9]=slugRow.Category.Subcategorys.newrows.media`,
 			ServerHeaders
 		);
 
