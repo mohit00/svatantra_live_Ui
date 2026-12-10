@@ -252,10 +252,11 @@ export default function LeadershipPage({ leadershipsData }) {
 												<div className={`${styles.DetailsHead} pb_40`}>
 													<p className="text_md font_primary pb_10">{item.name}</p>
 													<p className="color_light_black text_xs opacity_80">
-														{item.designation} |{" "}
-														<a target="_blank" href={`${item.websiteLink}`} rel="noreferrer">
+														{item.designation}
+														{/* |{" "}
+														 <a target="_blank" href={`${item.websiteLink}`} rel="noreferrer">
 															www.ananyabirla.com
-														</a>
+														</a> */}
 													</p>
 												</div>
 												{/* <div className="text_sm color_light_black f_w_m opacity_80 pb_20">
