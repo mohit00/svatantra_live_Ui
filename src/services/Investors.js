@@ -1,9 +1,18 @@
 import { ServerHeaders } from "@/utils/RequestHeaders";
 
+/**
+ * Strapi host for the Investor Relations data only. INVESTORS_STRAPI_BASE_URL
+ * lets a developer read these pages from another Strapi (e.g. live, GET only)
+ * while every other service keeps using STRAPI_DO_BASE_URL. Unset, it is the
+ * same host as before. Server-side only: no NEXT_PUBLIC_ prefix on purpose.
+ */
+const investorsBaseUrl = () =>
+	process.env.INVESTORS_STRAPI_BASE_URL || process.env.STRAPI_DO_BASE_URL;
+
 /** Fetch Investors Data */
 export const getInvestors = async () => {
 	const req = await fetch(
-		`${process.env.STRAPI_DO_BASE_URL}/api/investor-categories?populate[0]=thumbnail`,
+		`${investorsBaseUrl()}/api/investor-categories?populate[0]=thumbnail`,
 		ServerHeaders
 	);
 	const res = await req.json();
@@ -11,12 +20,31 @@ export const getInvestors = async () => {
 };
 
 /**
- * Populate query for a category's sections. The Category -> Subcategorys ->
- * newrows branch is optional: if the connected Strapi does not expose it
- * (older schema, or the component is renamed) Strapi rejects the whole query
- * with an error body and `data: null`, so we retry without that branch.
+ * Nested subcategory populate paths, one list per Strapi schema we have seen.
+ * Strapi needs the component field names in the query, so these are the only
+ * schema-specific strings; the frontend itself reads whatever comes back.
+ * - live:  Subcategorys -> subcategorierow -> media
+ * - local: Subcategorys -> newrows         -> media
  */
-const slugPopulate = (withSubcategories) =>
+const SUBCATEGORY_POPULATE_VARIANTS = [
+	[
+		"slugRow.Category.Subcategorys",
+		"slugRow.Category.Subcategorys.subcategorierow",
+		"slugRow.Category.Subcategorys.subcategorierow.media",
+	],
+	[
+		"slugRow.Category.Subcategorys",
+		"slugRow.Category.Subcategorys.newrows",
+		"slugRow.Category.Subcategorys.newrows.media",
+	],
+	[], // Strapi without the subcategory component at all
+];
+
+/** The variant this Strapi accepted last time, so a 400 is paid for once */
+let workingVariant = 0;
+
+/** Populate query for a category's sections plus one subcategory variant */
+const slugPopulate = (variant) =>
 	[
 		"thumbnail",
 		"slugRow",
@@ -25,22 +53,16 @@ const slugPopulate = (withSubcategories) =>
 		"slugRow.Category",
 		"slugRow.Category.row",
 		"slugRow.Category.row.media",
-		...(withSubcategories
-			? [
-					"slugRow.Category.Subcategorys",
-					"slugRow.Category.Subcategorys.newrows",
-					"slugRow.Category.Subcategorys.newrows.media",
-			  ]
-			: []),
+		...SUBCATEGORY_POPULATE_VARIANTS[variant],
 	]
 		.map((path, i) => `populate[${i}]=${path}`)
 		.join("&");
 
 /** Fetch one populate variant. Resolves to { status, body }; network errors throw. */
-const fetchInvestorsSlug = async (slug, withSubcategories) => {
+const fetchInvestorsSlug = async (slug, variant) => {
 	const req = await fetch(
-		`${process.env.STRAPI_DO_BASE_URL}/api/investor-categories?${slugPopulate(
-			withSubcategories
+		`${investorsBaseUrl()}/api/investor-categories?${slugPopulate(
+			variant
 		)}&filters[slug][$eq]=${encodeURIComponent(slug)}`,
 		ServerHeaders
 	);
@@ -51,20 +73,25 @@ const fetchInvestorsSlug = async (slug, withSubcategories) => {
 /**
  * Fetch Investors Slug Data. Always resolves with `data` as an array, or throws.
  *
- * Only a 400 (Strapi rejecting the Subcategorys populate) triggers the
- * fallback. Auth (401/403), server (5xx), connectivity and malformed-response
- * errors are NOT swallowed: they throw so they surface as a real error instead
- * of an empty page.
+ * Only a 400 (Strapi rejecting a populate path it does not have) moves on to
+ * the next variant. Auth (401/403), server (5xx), connectivity and malformed
+ * responses are NOT swallowed: they throw so they surface as a real error
+ * instead of an empty page.
  */
 export const getInvestorsSlug = async (slug) => {
-	let result = await fetchInvestorsSlug(slug, true);
+	let variant = workingVariant;
+	let result = await fetchInvestorsSlug(slug, variant);
 
-	if (result.status === 400) {
+	while (
+		result.status === 400 &&
+		variant < SUBCATEGORY_POPULATE_VARIANTS.length - 1
+	) {
+		variant += 1;
 		console.warn(
-			"[investors] Strapi rejected the Subcategorys populate (400); retrying without it.",
+			`[investors] Strapi rejected the subcategory populate (400); trying variant ${variant}.`,
 			result.body?.error?.message
 		);
-		result = await fetchInvestorsSlug(slug, false);
+		result = await fetchInvestorsSlug(slug, variant);
 	}
 
 	if (!Array.isArray(result.body?.data)) {
@@ -75,6 +102,7 @@ export const getInvestorsSlug = async (slug) => {
 		);
 	}
 
+	workingVariant = variant;
 	return result.body;
 };
 
@@ -82,7 +110,7 @@ export const getInvestorsSlug = async (slug) => {
 export const getInvestorsSlugInsideSlug = async (slug) => {
 	try {
 		const req = await fetch(
-			`${process.env.STRAPI_DO_BASE_URL}/api/investor-categories?populate[0]=thumbnail&populate[1]=slugRow&populate[2]=slugRow.row&populate[3]=slugRow.row.media&populate[4]=slugRow.Category&populate[5]=slugRow.Category.row&populate[6]=slugRow.Category.row.media&populate[7]=slugRow.Category.Subcategorys&populate[8]=slugRow.Category.Subcategorys.newrows&populate[9]=slugRow.Category.Subcategorys.newrows.media`,
+			`${investorsBaseUrl()}/api/investor-categories?populate[0]=thumbnail&populate[1]=slugRow&populate[2]=slugRow.row&populate[3]=slugRow.row.media&populate[4]=slugRow.Category&populate[5]=slugRow.Category.row&populate[6]=slugRow.Category.row.media&populate[7]=slugRow.Category.Subcategorys&populate[8]=slugRow.Category.Subcategorys.newrows&populate[9]=slugRow.Category.Subcategorys.newrows.media`,
 			ServerHeaders
 		);
 

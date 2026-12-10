@@ -44,6 +44,7 @@ export default function AccordianCommon({
 	const [activeIndex, setActiveIndex] = useState(defaultIndex);
 	const [heights, setHeights] = useState([]);
 	const contentRefs = useRef([]);
+	const innerRefs = useRef([]);
 	// useEffect(() => {
 	// 	/** handleAccordionClick function */
 	// 	const calculateHeights = () => {
@@ -61,6 +62,19 @@ export default function AccordianCommon({
 	// 	};
 	// }, [activeIndex]);
 	/**
+	 * Content height of one panel. This must come from the inner wrapper, which
+	 * has height:auto, and not from the panel itself: the panel carries an
+	 * explicit height, and an element's scrollHeight is never smaller than its
+	 * own box. Measuring the panel therefore reports the old, taller height after
+	 * a nested accordion collapses, and the parent can never shrink back.
+	 */
+	const measurePanel = (index) => {
+		const inner = innerRefs.current[index];
+		if (inner) return Math.ceil(inner.getBoundingClientRect().height);
+		return contentRefs.current[index]?.scrollHeight || 0;
+	};
+
+	/**
 	 * Measure every panel from the committed DOM.
 	 * Returning the previous array when nothing moved is what keeps this from
 	 * looping: callers pass a freshly built `items` array on every render, so an
@@ -68,7 +82,9 @@ export default function AccordianCommon({
 	 */
 	const calculateHeights = useCallback(() => {
 		setHeights((prev) => {
-			const next = contentRefs.current.map((el) => el?.scrollHeight || 0);
+			const next = contentRefs.current.map((el, index) =>
+				el ? measurePanel(index) : 0
+			);
 			const unchanged =
 				prev.length === next.length && prev.every((h, i) => h === next[i]);
 			return unchanged ? prev : next;
@@ -120,7 +136,7 @@ export default function AccordianCommon({
 	/** Open panels use the measured height; before the first measurement fall
 	 * back to auto so nothing is hidden (this is also the server-rendered state) */
 	const panelHeight = (index) => {
-		const measured = heights[index] ?? contentRefs.current[index]?.scrollHeight;
+		const measured = heights[index] ?? measurePanel(index);
 		return measured ? `${measured}px` : undefined;
 	};
 
@@ -166,6 +182,7 @@ export default function AccordianCommon({
 						}}
 					>
 						<div
+							ref={(el) => (innerRefs.current[index] = el)}
 							className={`${activeIndex === index ? styles.activeInner : ""
 								} activeSpace`}
 						>

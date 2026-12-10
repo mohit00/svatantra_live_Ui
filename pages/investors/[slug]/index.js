@@ -8,6 +8,7 @@ import Breadcrum from "@/components/Breadcrumb";
 import Button from "@/components/Buttons/Button";
 import Footer2 from "@/components/Footer2";
 import AccordianCommon from "@/components/AccordianCommon";
+import InvestorNode from "@/components/InvestorNode";
 // SECTIONS //
 
 // PLUGINS //
@@ -16,6 +17,7 @@ import AccordianCommon from "@/components/AccordianCommon";
 import { getInvestorsSlug } from "@/services/Investors";
 
 // UTILS //
+import { buildInvestorTree, hasContent } from "@/utils/investorTree";
 
 // STYLES //
 import styles from "@/styles/pages/Investor.module.scss";
@@ -62,31 +64,6 @@ const audioVisualDocuments = [
 	"audio-visual-drhp-english",
 	"audio-visual-drhp-hindi",
 ];
-
-/**
- * Nested categories. The Strapi attribute names are taken from the live API
- * response, not the Content Manager labels: the component is "Subcategorys",
- * its title field is "test", and each document row is a "newrows" item with a
- * capitalised "Title" and a multiple "media" field. Fallbacks cover the
- * conventional spellings so a later rename does not blank the page.
- */
-const getSubcategories = (category) =>
-	(category?.Subcategorys || category?.Subcategories || []).filter(Boolean);
-
-/** Display title of a subcategory */
-const getSubcategoryTitle = (subcategory) =>
-	subcategory?.test || subcategory?.title || subcategory?.text || "";
-
-/** A subcategory's documents, with media normalised to a list of files */
-const getSubcategoryRows = (subcategory) =>
-	(subcategory?.newrows || subcategory?.row || [])
-		.map((row) => {
-			const media = (Array.isArray(row?.media) ? row.media : [row?.media]).filter(
-				(file) => file?.url
-			);
-			return { id: row?.id, title: row?.Title || row?.title || "", media };
-		})
-		.filter((row) => row.title || row.media.length > 0);
 
 /** Inside1 Page */
 export default function SlugPage({ data, breadcrumbContext = "investors" }) {
@@ -141,8 +118,27 @@ export default function SlugPage({ data, breadcrumbContext = "investors" }) {
 		? visibleSlugRows?.[0]
 		: null;
 
-	const mediaUrl = (item) =>
-		`${process.env.NEXT_PUBLIC_STRAPI_DO_BASE_URL}${item?.media?.url}`;
+	/**
+	 * Categories of the inline section as trees. Everything below a category
+	 * (rows, subcategories, their rows ...) comes from the data; categories with
+	 * nothing in them are left out instead of rendering an empty panel.
+	 */
+	const categoryItems = (inlineSection?.Category || [])
+		.map((category) => ({
+			title: category?.text,
+			tree: buildInvestorTree(category),
+		}))
+		.filter(({ tree }) => hasContent(tree));
+
+	const mediaUrl = (item) => {
+		const url = item?.media?.url || "";
+		return /^https?:\/\//i.test(url)
+			? url
+			: `${
+					process.env.NEXT_PUBLIC_INVESTORS_MEDIA_BASE_URL ||
+					process.env.NEXT_PUBLIC_STRAPI_DO_BASE_URL
+			  }${url}`;
+	};
 
 	/** Videos get the play icon and "Play"; everything else is unchanged */
 	const isAudioVisual = (item) =>
@@ -211,87 +207,24 @@ export default function SlugPage({ data, breadcrumbContext = "investors" }) {
 								</div>
 							)}
 
-							{inlineSection?.Category?.length > 0 && (
+							{categoryItems.length > 0 && (
 								<div className={`${styles.accordian_main} pt_40`}>
 									<AccordianCommon
 										fontStyle={"text_lg"}
 										fontWeight={"f_w_m"}
 										fontFamily={"font_primary"}
 										fontColor={"color_light_black"}
-										items={inlineSection.Category.map((category) => {
-											const subcategories = getSubcategories(category);
-											const directRows = category.row || [];
-
-											return {
-												title: category.text,
-												children:
-													subcategories.length > 0 ? (
-														// Nested layout: the direct row table is not rendered
-														<div>
-															{subcategories.map((subcategory, subIndex) => {
-																const subRows = getSubcategoryRows(subcategory);
-																return (
-																	<div
-																		key={subcategory?.id ?? subIndex}
-																		className={styles.subcategory_block}
-																	>
-																		<h3 className={styles.subcategory_title}>
-																			{getSubcategoryTitle(subcategory)}
-																		</h3>
-																		{subRows.length > 0 && (
-																			<div className={`${styles.table_wrap}`}>
-																				<table>
-																					<thead>
-																						<tr>
-																							<th>Details</th>
-																							<th>Enclosures</th>
-																						</tr>
-																					</thead>
-																					<tbody>
-																						{subRows.map((row, rowIndex) => (
-																							<tr key={row.id ?? rowIndex}>
-																								<td>{row.title}</td>
-																								<td>
-																									{row.media.map((file) => (
-																										<div key={file.id ?? file.url}>
-																											{downloadCell({ title: row.title, media: file })}
-																										</div>
-																									))}
-																								</td>
-																							</tr>
-																						))}
-																					</tbody>
-																				</table>
-																			</div>
-																		)}
-																	</div>
-																);
-															})}
-														</div>
-													) : (
-														directRows.length > 0 && (
-															<div className={`${styles.table_wrap}`}>
-																<table>
-																	<thead>
-																		<tr>
-																			<th>Details</th>
-																			<th>Enclosures</th>
-																		</tr>
-																	</thead>
-																	<tbody>
-																		{directRows.map((item) => (
-																			<tr key={item.id}>
-																				{item?.title && <td>{item?.title}</td>}
-																				{item?.media?.url && <td>{downloadCell(item)}</td>}
-																			</tr>
-																		))}
-																	</tbody>
-																</table>
-															</div>
-														)
-													),
-											};
-										})}
+										items={categoryItems.map(({ title, tree }) => ({
+											title,
+											children: (
+												<InvestorNode
+													node={tree}
+													renderFile={(row, file) =>
+														downloadCell({ title: row.title, media: file })
+													}
+												/>
+											),
+										}))}
 									/>
 								</div>
 							)}
