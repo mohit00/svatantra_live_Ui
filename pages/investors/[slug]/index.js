@@ -78,6 +78,31 @@ const audioVisualDocuments = [
 	"audio-visual-drhp-hindi",
 ];
 
+/**
+ * Nested categories. The Strapi attribute names are taken from the live API
+ * response, not the Content Manager labels: the component is "Subcategorys",
+ * its title field is "test", and each document row is a "newrows" item with a
+ * capitalised "Title" and a multiple "media" field. Fallbacks cover the
+ * conventional spellings so a later rename does not blank the page.
+ */
+const getSubcategories = (category) =>
+	(category?.Subcategorys || category?.Subcategories || []).filter(Boolean);
+
+/** Display title of a subcategory */
+const getSubcategoryTitle = (subcategory) =>
+	subcategory?.test || subcategory?.title || subcategory?.text || "";
+
+/** A subcategory's documents, with media normalised to a list of files */
+const getSubcategoryRows = (subcategory) =>
+	(subcategory?.newrows || subcategory?.row || [])
+		.map((row) => {
+			const media = (Array.isArray(row?.media) ? row.media : [row?.media]).filter(
+				(file) => file?.url
+			);
+			return { id: row?.id, title: row?.Title || row?.title || "", media };
+		})
+		.filter((row) => row.title || row.media.length > 0);
+
 /** Inside1 Page */
 export default function SlugPage({ data, breadcrumbContext = "investors" }) {
 	/** createSlug */
@@ -253,29 +278,80 @@ export default function SlugPage({ data, breadcrumbContext = "investors" }) {
 										fontWeight={"f_w_m"}
 										fontFamily={"font_primary"}
 										fontColor={"color_light_black"}
-										items={inlineSection.Category.map((category) => ({
-											title: category.text,
-											children: (
-												<div className={`${styles.table_wrap}`}>
-													<table>
-														<thead>
-															<tr>
-																<th>Details</th>
-																<th>Enclosures</th>
-															</tr>
-														</thead>
-														<tbody>
-															{category.row.map((item) => (
-																<tr key={item.id}>
-																	{item?.title && <td>{item?.title}</td>}
-																	{item?.media?.url && <td>{downloadCell(item)}</td>}
-																</tr>
-															))}
-														</tbody>
-													</table>
-												</div>
-											),
-										}))}
+										items={inlineSection.Category.map((category) => {
+											const subcategories = getSubcategories(category);
+											const directRows = category.row || [];
+
+											return {
+												title: category.text,
+												children:
+													subcategories.length > 0 ? (
+														// Nested layout: the direct row table is not rendered
+														<div>
+															{subcategories.map((subcategory, subIndex) => {
+																const subRows = getSubcategoryRows(subcategory);
+																return (
+																	<div
+																		key={subcategory?.id ?? subIndex}
+																		className={styles.subcategory_block}
+																	>
+																		<h3 className={styles.subcategory_title}>
+																			{getSubcategoryTitle(subcategory)}
+																		</h3>
+																		{subRows.length > 0 && (
+																			<div className={`${styles.table_wrap}`}>
+																				<table>
+																					<thead>
+																						<tr>
+																							<th>Details</th>
+																							<th>Enclosures</th>
+																						</tr>
+																					</thead>
+																					<tbody>
+																						{subRows.map((row, rowIndex) => (
+																							<tr key={row.id ?? rowIndex}>
+																								<td>{row.title}</td>
+																								<td>
+																									{row.media.map((file) => (
+																										<div key={file.id ?? file.url}>
+																											{downloadCell({ title: row.title, media: file })}
+																										</div>
+																									))}
+																								</td>
+																							</tr>
+																						))}
+																					</tbody>
+																				</table>
+																			</div>
+																		)}
+																	</div>
+																);
+															})}
+														</div>
+													) : (
+														directRows.length > 0 && (
+															<div className={`${styles.table_wrap}`}>
+																<table>
+																	<thead>
+																		<tr>
+																			<th>Details</th>
+																			<th>Enclosures</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		{directRows.map((item) => (
+																			<tr key={item.id}>
+																				{item?.title && <td>{item?.title}</td>}
+																				{item?.media?.url && <td>{downloadCell(item)}</td>}
+																			</tr>
+																		))}
+																	</tbody>
+																</table>
+															</div>
+														)
+													),
+											};
+										})}
 									/>
 								</div>
 							)}
