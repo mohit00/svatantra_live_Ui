@@ -8,6 +8,8 @@ import MetaTags from "@/components/MetaTags";
 import Breadcrum from "@/components/Breadcrumb";
 import Button from "@/components/Buttons/Button";
 import Footer2 from "@/components/Footer2";
+import IpoDisclaimerPopup from "@/components/IpoDisclaimerPopup";
+import useIpoDisclaimer from "@/utils/useIpoDisclaimer";
 import amalgamatedCompany from "../../public/img/amalgamated-company.png";
 // SECTIONS //
 
@@ -38,7 +40,7 @@ export async function getServerSideProps() {
 
 /** Investor Index Page */
 export default function InvestorIndexPage({ data }) {
-	// console.log(data, "data");
+	const ipoDisclaimer = useIpoDisclaimer();
 	const originalData = [...data].sort(
 		(a, b) => new Date(a.createdAt) - new Date(b.createdAt)
 	);
@@ -98,7 +100,13 @@ export default function InvestorIndexPage({ data }) {
 										return (
 											<div className={`${styles.box_item}`} key={ind}>
 												<a
-													href={
+													onClick={(e) => {
+															if (item.slug === "initial-public-offerings") {
+																e.preventDefault();
+																ipoDisclaimer.open();
+															}
+														}}
+														href={
 														item.link ||
 														(item.slug === "initial-public-offerings"
 															? "/investor-relations/initial-public-offerings"
@@ -149,6 +157,12 @@ export default function InvestorIndexPage({ data }) {
 
 			{/* Footer */}
 			<Footer2 />
+				<IpoDisclaimerPopup
+					isOpen={ipoDisclaimer.isOpen}
+					document={null}
+					onConfirm={ipoDisclaimer.onConfirm}
+					onClose={ipoDisclaimer.onClose}
+				/>
 		</div>
 	);
 }
