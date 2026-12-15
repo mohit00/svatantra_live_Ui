@@ -9,6 +9,10 @@
 	margin-top: 12px;
 	// transform: translateY(-110%);
 
+	&.in_flow {
+		position: relative;
+	}
+
 	.blue {
 		height: 40px;
 		width: 100%;

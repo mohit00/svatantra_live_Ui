@@ -30,7 +30,7 @@ const ScrollSection = dynamic(
 );
 
 /** Header Component */
-export default function Header() {
+export default function Header({ inFlow = false }) {
 	const [openSidebar, setOpenSidebar] = useState(false);
 	const [isClient, setIsClient] = useState(false);
 	const dropdownRef = useRef(null);
@@ -155,7 +155,7 @@ export default function Header() {
 	return (
 		<>
 			<div
-				className={`${styles.main_header} main_header ${openSidebar ? styles.sidebar_opened : ""
+				className={`${styles.main_header} main_header ${inFlow ? styles.in_flow : ""} ${openSidebar ? styles.sidebar_opened : ""
 					}`}
 				ref={sidebarRef}
 			>
