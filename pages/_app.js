@@ -16,6 +16,8 @@ import canonicalUrl from "@/utils/CanonicalUrl";
 // STYLES //
 import "@/styles/globals/globals.scss";
 
+const GA_MEASUREMENT_ID = "G-200WKL6H39";
+
 // IMAGES //
 
 // DATA //
@@ -25,6 +27,15 @@ export default function MyApp({ Component, pageProps, router }) {
 	useEffect(() => {
 		SmoothScrolling();
 	}, []);
+
+	useEffect(() => {
+		const trackPageView = (url) => {
+			window.gtag?.("config", GA_MEASUREMENT_ID, { page_path: url });
+		};
+
+		router.events.on("routeChangeComplete", trackPageView);
+		return () => router.events.off("routeChangeComplete", trackPageView);
+	}, [router.events]);
 
 	// While a `fallback: true` page is still resolving, asPath is the route
 	// pattern rather than the real URL, so no canonical is rendered until the
@@ -75,6 +86,26 @@ export default function MyApp({ Component, pageProps, router }) {
 				/>
 			</noscript>
 			{/* End Google Tag Manager (noscript) */}
+
+			{/* Google Analytics 4 */}
+			<Script
+				src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+				strategy="afterInteractive"
+			/>
+			<Script
+				id="ga4-script"
+				strategy="afterInteractive"
+				dangerouslySetInnerHTML={{
+					__html: `
+						window.dataLayer = window.dataLayer || [];
+						function gtag(){dataLayer.push(arguments);}
+						window.gtag = gtag;
+						gtag('js', new Date());
+						gtag('config', '${GA_MEASUREMENT_ID}');
+					`,
+				}}
+			/>
+			{/* End Google Analytics 4 */}
 
 			<OrganizationSchema />
 			<Component {...pageProps} />
