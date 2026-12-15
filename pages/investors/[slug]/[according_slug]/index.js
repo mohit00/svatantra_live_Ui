@@ -31,6 +31,10 @@ import { getInvestorsSlug } from "@/services/Investors";
 export async function getServerSideProps({ params }) {
 	const data = await getInvestorsSlug(params.slug);
 
+	if (!Array.isArray(data?.data) || data.data.length === 0) {
+		return { notFound: true };
+	}
+
 	return {
 		props: {
 			data: data.data,

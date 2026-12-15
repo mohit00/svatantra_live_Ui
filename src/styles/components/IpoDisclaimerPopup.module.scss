@@ -81,6 +81,19 @@
 		}
 	}
 
+	// Paragraphs the source document justifies.
+	.justify {
+		text-align: justify;
+	}
+
+	// Shown after "I Do Not Confirm".
+	.rejection {
+		font-weight: 600;
+		text-align: center;
+		padding: 0 40px;
+		margin-top: 16px;
+	}
+
 	// Sits at the natural end of the disclaimer and scrolls with it - not a
 	// fixed footer, so the buttons are only reached after the whole text.
 	.actions {

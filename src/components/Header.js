@@ -8,6 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Button from "../../src/components/Buttons/Button";
+import IpoDisclaimerPopup from "@/components/IpoDisclaimerPopup";
+import useIpoDisclaimer, { isIpoMenuItem, IPO_PAGE_URL } from "@/utils/useIpoDisclaimer";
 
 // STYLES //
 import styles from "@/styles/components/Header.module.scss";
@@ -28,7 +30,7 @@ const ScrollSection = dynamic(
 );
 
 /** Header Component */
-export default function Header() {
+export default function Header({ inFlow = false }) {
 	const [openSidebar, setOpenSidebar] = useState(false);
 	const [isClient, setIsClient] = useState(false);
 	const dropdownRef = useRef(null);
@@ -44,6 +46,7 @@ export default function Header() {
 	const sidebarRef = useRef(null);
 	const [openMenuIndex, setOpenMenuIndex] = useState(null);
 	const [activeMenu, setActiveMenu] = useState(null);
+	const ipoDisclaimer = useIpoDisclaimer();
 
 	useEffect(() => {
 		if (typeof window !== "undefined") {
@@ -152,7 +155,7 @@ export default function Header() {
 	return (
 		<>
 			<div
-				className={`${styles.main_header} main_header ${openSidebar ? styles.sidebar_opened : ""
+				className={`${styles.main_header} main_header ${inFlow ? styles.in_flow : ""} ${openSidebar ? styles.sidebar_opened : ""
 					}`}
 				ref={sidebarRef}
 			>
@@ -273,7 +276,20 @@ export default function Header() {
 																				activeMenu === `${index}-${pageIndex}` ? styles.active : ""
 																			}
 																		>
-																			{page?.pageUrl != null ? (
+																			{isIpoMenuItem(page) ? (
+																					<a
+																						href={`/${(page?.pageUrl || IPO_PAGE_URL).replace(/^\/+/, "")}`}
+																						onClick={(e) => {
+																							e.preventDefault();
+																							e.stopPropagation();
+																							setOpenMenuIndex(null);
+																							setOpenSidebar(false);
+																							ipoDisclaimer.open();
+																						}}
+																					>
+																						{page.pageName}
+																					</a>
+																				) : page?.pageUrl != null ? (
 																				<a href={`/${page?.pageUrl?.replace(/^\/+/, "")}`}>
 																					{page.pageName}
 																				</a>
@@ -330,6 +346,14 @@ export default function Header() {
 					{/* Logo Section */}
 				</div>
 			</div>
+
+			{/* Same popup the /investors card uses; opened from Investors > Initial Public Offering */}
+			<IpoDisclaimerPopup
+				isOpen={ipoDisclaimer.isOpen}
+				document={null}
+				onConfirm={ipoDisclaimer.onConfirm}
+				onClose={ipoDisclaimer.onClose}
+			/>
 		</>
 	);
 }

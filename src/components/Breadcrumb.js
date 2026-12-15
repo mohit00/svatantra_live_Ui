@@ -17,6 +17,14 @@ import styles from "@/styles/components/Breadcrumb.module.scss";
 
 // DATA //
 
+/** Root-relative href; tolerates values given with or without a leading slash */
+const toHref = (path) => {
+	const value = String(path ?? "");
+	return /^[a-z][a-z0-9+.-]*:/i.test(value)
+		? value
+		: `/${value.replace(/^\/+/, "")}`;
+};
+
 /** Breadcrumb Component */
 export default function Breadcrum({
 	classname,
@@ -59,76 +67,76 @@ export default function Breadcrum({
 						</li>
 						{link2 && (
 							<li>
-								<Link href={`/${link2}`}>{link2}</Link>
+								<Link href={toHref(link2)}>{link2}</Link>
 							</li>
 						)}
 						{link3 && (
 							<li>
-								<Link href={`/${link3}`}>{link3}</Link>
+								<Link href={toHref(link3)}>{link3}</Link>
 							</li>
 						)}
 						{link4 && (
 							<li>
-								<Link href={`/${link4}`}>{link4}</Link>
+								<Link href={toHref(link4)}>{link4}</Link>
 							</li>
 						)}
 						{link5 && (
 							<li>
-								<Link href={`/${link5}`}>{linkTitle}</Link>
+								<Link href={toHref(link5)}>{linkTitle}</Link>
 							</li>
 						)}
 						{link6 && (
 							<li>
-								<Link href={`/${link6}`}>{linkTitle}</Link>
+								<Link href={toHref(link6)}>{linkTitle}</Link>
 							</li>
 						)}
 						{linknest1 && (
 							<li>
-								<Link href={`/${linknest1}`}>{linknestTitle1}</Link>
+								<Link href={toHref(linknest1)}>{linknestTitle1}</Link>
 							</li>
 						)}
 
 						{linknest2 && (
 							<li>
-								<div href={`/${linknest2}`}>{linknestTitle2}</div>
+								<div href={toHref(linknest2)}>{linknestTitle2}</div>
 							</li>
 						)}
 						{link7 && (
 							<>
 								<li>
-									<Link href={`/${link7}`}>{linkTitle}</Link>
+									<Link href={toHref(link7)}>{linkTitle}</Link>
 								</li>
 								<li>
-									<Link href={`/${link8}`}>{linkTitle2}</Link>
+									<Link href={toHref(link8)}>{linkTitle2}</Link>
 								</li>
 							</>
 						)}
 						{link9 && (
 							<li>
-								<Link href={`/${link9}`}>{linkTitle}</Link>
+								<Link href={toHref(link9)}>{linkTitle}</Link>
 							</li>
 						)}
 						{link10 && (
 							<>
 								<li className="f_w_r">{linkTitle}</li>
 								<li>
-									<Link href={`/${link10}`}>{linkTitle2}</Link>
+									<Link href={toHref(link10)}>{linkTitle2}</Link>
 								</li>
 							</>
 						)}
 						{/* {blogTitle && (
 							<li>
-								<Link href={`/${blogSlug}`}>{blogTitle}</Link>
+								<Link href={toHref(blogSlug)}>{blogTitle}</Link>
 							</li>
 						)}
 						{brandTitle && (
 							<li>
-								<Link href={`/${brandSlug}`}>{brandTitle}</Link>
+								<Link href={toHref(brandSlug)}>{brandTitle}</Link>
 							</li>
 						)}
 						{brandInnerTitle && (
 							<li>
-								<Link href={`/${brandInnerSlug}`}>{brandInnerTitle}</Link>
+								<Link href={toHref(brandInnerSlug)}>{brandInnerTitle}</Link>
 							</li>
 						)} */}
 					</ul>

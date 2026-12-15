@@ -1,5 +1,5 @@
 // MODULES //
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // COMPONENTS //
 import Popup from "@/components/Popup";
@@ -30,9 +30,9 @@ import disclaimer from "@/data/ipo-disclaimer.json";
  * flow, so the reader only reaches them after scrolling through the whole text -
  * deliberately not a fixed footer.
  *
- * Only "I Confirm" opens the document. "I Do Not Confirm", the X and Escape all
- * do the same thing: close the popup and leave the user on the IPO page. There
- * is deliberately no follow-up message or second popup.
+ * Only "I Confirm" proceeds. "I Do Not Confirm" swaps the disclaimer for the
+ * rejection message from the source document (inside this same popup, no second
+ * modal); the X, backdrop and Escape close the popup. Neither ever proceeds.
  *
  * Rendered once per page, not once per row: the IPO tables sit inside
  * AccordianCommon, which measures panel scrollHeight, so a popup per row would
@@ -51,12 +51,18 @@ export default function IpoDisclaimerPopup({
 	onClose,
 }) {
 	const scrollAreaRef = useRef(null);
+	const [declined, setDeclined] = useState(false);
+
+	// Every opening starts on the disclaimer, never on a previous rejection.
+	useEffect(() => {
+		if (isOpen) setDeclined(false);
+	}, [isOpen]);
 
 	// The reader should start at the top of the disclaimer, not wherever the
 	// previous scroll left off.
 	useEffect(() => {
 		if (isOpen && scrollAreaRef.current) scrollAreaRef.current.scrollTop = 0;
-	}, [isOpen, pendingDocument?.url]);
+	}, [isOpen, declined, pendingDocument?.url]);
 
 	/**
 	 * Freeze the page behind the popup.
@@ -130,6 +136,26 @@ export default function IpoDisclaimerPopup({
 				aria-modal="true"
 				aria-labelledby="ipo-disclaimer-title"
 			>
+				{declined ? (
+					<>
+						<p
+							id="ipo-disclaimer-title"
+							className={`${styles.para} ${styles.rejection}`}
+						>
+							{disclaimer.rejectionMessage}
+						</p>
+						<div className={styles.actions}>
+							<button
+								type="button"
+								className={`${styles.btn} ${styles.btn_primary}`}
+								onClick={onClose}
+							>
+								Close
+							</button>
+						</div>
+					</>
+				) : (
+					<>
 				<h2
 					id="ipo-disclaimer-title"
 					className={`font_primary color_primary ${styles.title}`}
@@ -141,16 +167,23 @@ export default function IpoDisclaimerPopup({
 					from the source .docx, so the emphasis matches the document
 					rather than being decided here. */}
 				{disclaimer.paragraphs.map((runs, index) => (
-					<p key={index} className={styles.para}>
-						{runs.map((run, runIndex) =>
-							run.b ? (
-								<strong key={runIndex} className={styles.strong}>
-									{run.t}
-								</strong>
-							) : (
-								<span key={runIndex}>{run.t}</span>
-							)
-						)}
+					<p
+						key={index}
+						className={`${styles.para} ${runs[0]?.j ? styles.justify : ""}`}
+					>
+						{runs.map((run, runIndex) => {
+							let node = run.t;
+							if (run.i) node = <em>{node}</em>;
+							if (run.b) node = <strong className={styles.strong}>{node}</strong>;
+							return (
+								<span
+									key={runIndex}
+									style={run.c ? { color: run.c } : undefined}
+								>
+									{node}
+								</span>
+							);
+						})}
 					</p>
 				))}
 
@@ -169,11 +202,13 @@ export default function IpoDisclaimerPopup({
 					<button
 						type="button"
 						className={`${styles.btn} ${styles.btn_secondary}`}
-						onClick={onClose}
+						onClick={() => setDeclined(true)}
 					>
 						{disclaimer.declineLabel}
 					</button>
 				</div>
+					</>
+				)}
 			</div>
 		</Popup>
 	);
