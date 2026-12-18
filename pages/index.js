@@ -22,7 +22,7 @@ import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 
 // STYLES //
 import styles from "@/styles/pages/Home.module.scss";
-import HomeBanner from "@/sections/HomeBanner";
+import SimpleHomeBanner from "@/sections/SimpleHomeBanner";
 import Svatantra from "@/sections/Svatantra";
 import Economic from "@/sections/Economic";
 import Intro from "@/components/intro";
@@ -77,13 +77,13 @@ export default function HomePage({
 			{/* <Intro /> */}
 			{/* Header */}
 
-			<Header />
+			<Header inFlow />
 			{/* <Header2 /> */}
 
 			{/* Page Content starts here */}
 
 			<main className={`${styles.HomePage} `}>
-				<HomeBanner gsap={gsap} ScrollTrigger={ScrollTrigger} />
+				<SimpleHomeBanner />
 				<Svatantra gsap={gsap} ScrollTrigger={ScrollTrigger} />
 				<Economic />
 				{/* {homeData && <Economic numberData={homeData} />} */}
