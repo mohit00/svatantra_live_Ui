@@ -1,5 +1,5 @@
 {
-  "_source": "Project Udaan - Website Disclaimer - RHP FInal _v1.docx",
+  "_source": "Project Udaan - Website Disclaimer - Prospectus.docx",
   "_note": "Wording and character formatting extracted programmatically from the source .docx (word/document.xml run properties). Text is verbatim, including curly quotes, the rupee sign and non-breaking spaces; only leading/trailing whitespace of each paragraph is trimmed and empty spacer paragraphs are dropped. Each paragraph is a list of runs: t = text, b = bold, i = italic, c = colour. j on a paragraph's first run = justified (as in the document). The document's [I Confirm]/[I Do Not Confirm] marker line and the bracketed authoring note are not content: they are the real buttons and the rejectionMessage below.",
   "title": "Disclaimer – Important",
   "confirmLabel": "I Confirm",
@@ -27,11 +27,11 @@
     ],
     [
       {
-        "t": "The following disclaimer applies to the red herring prospectus (“",
+        "t": "The following disclaimer applies to the prospectus (“",
         "j": true
       },
       {
-        "t": "Red Herring Prospectus",
+        "t": "Prospectus",
         "b": true
       },
       {
@@ -42,7 +42,7 @@
         "b": true
       },
       {
-        "t": "”) dated December 10, 2026, filed with the Registrar of Companies, Mumbai-I at Mumbai (“"
+        "t": "”) dated December 18, 2026, filed with the Registrar of Companies, Mumbai-I at Mumbai (“"
       },
       {
         "t": "RoC",
@@ -77,14 +77,7 @@
         "b": true
       },
       {
-        "t": "”) and the abridged prospectus dated December 10, 2026 (“"
-      },
-      {
-        "t": "Abridged Prospectus",
-        "b": true
-      },
-      {
-        "t": "”) submitted to SEBI, both hosted on this website in connection with the initial public offering of the equity shares of face value ₹10 each of the Company (“"
+        "t": "”), hosted on this website in connection with the initial public offering of the equity shares of face value ₹10 each of the Company (“"
       },
       {
         "t": "Equity Shares",
@@ -98,24 +91,24 @@
         "b": true
       },
       {
-        "t": "”). You are advised to read the following notice carefully before accessing the Red Herring Prospectus and the Abridged Prospectus. In accessing the Red Herring Prospectus and the Abridged Prospectus, you agree to be bound by the following terms and conditions, including any modifications to them from time to time."
+        "t": "”). You are advised to read the following notice carefully before accessing the Prospectus. In accessing the Prospectus, you agree to be bound by the following terms and conditions, including any modifications to them from time to time."
       }
     ],
     [
       {
-        "t": "Access to the Red Herring Prospectus and the Abridged Prospectus does not constitute a recommendation by the Company, the members of the Syndicate (as defined in the Red Herring Prospectus) or any of their respective affiliates or any other person to subscribe to the Equity Shares offered in the Offer.",
+        "t": "Access to the Prospectus does not constitute a recommendation by the Company, the members of the Syndicate (as defined in the Prospectus) or any of their respective affiliates or any other person to subscribe to the Equity Shares.",
         "j": true
       }
     ],
     [
       {
-        "t": "The Red Herring Prospectus and the Abridged Prospectus are directed at, and are intended for distribution to, and use by, residents of India only. Residents of countries other than India are not authorized to view or use the information in this portion of our website. The information in this portion of our website, including the Red Herring Prospectus and the Abridged Prospectus, is not for publication or distribution, directly or indirectly, in or into the United States. The contents of the Red Herring Prospectus and the Abridged Prospectus are for your information only, and you acknowledge that access to the Red Herring Prospectus and the Abridged Prospectus is intended for use by you only and you agree not to forward the Red Herring Prospectus and the Abridged Prospectus on to any other person, internal or external to your company, in whole or in part, or otherwise provide access via e-mail or otherwise to any person. No part of the contents of the Red Herring Prospectus and the Abridged Prospectus shall be copied or duplicated in any form by any means or redistributed.",
+        "t": "The Prospectus is directed at, and is intended for distribution to, and use by, residents of India only. Residents of countries other than India are not authorized to view or use the information in this portion of our website. The information in this portion of our website, including the Prospectus, is not for publication or distribution, directly or indirectly, in or into the United States. The contents of the Prospectus are for your information only, and you acknowledge that access to the Prospectus is intended for use by you only and you agree not to forward the Prospectus on to any other person, internal or external to your company, in whole or in part, or otherwise provide access via e-mail or otherwise to any person. No part of the contents of the Prospectus shall be copied or duplicated in any form by any means or redistributed.",
         "j": true
       }
     ],
     [
       {
-        "t": "The Red Herring Prospectus and the Abridged Prospectus have been hosted on this website as prescribed under Regulation 26(4) of the Securities and Exchange Board of India (Issue of Capital and Disclosure Requirements) Regulations, 2018, as amended, (the “",
+        "t": "The Prospectus has been hosted on this website as prescribed under Regulation 26(4) of the Securities and Exchange Board of India (Issue of Capital and Disclosure Requirements) Regulations, 2018, as amended (the “",
         "j": true
       },
       {
@@ -123,12 +116,12 @@
         "b": true
       },
       {
-        "t": "”). Our Company has taken all necessary steps to ensure that the contents of the Red Herring Prospectus and the Abridged Prospectus as appearing on this website are identical to the Red Herring Prospectus and the Abridged Prospectus submitted to SEBI. You are reminded that documents transmitted in electronic form may be altered or changed during the process of transmission and consequently, neither the Company nor any of its affiliates, directors, agents, officers, representatives, advisers, or employees accepts any liability or responsibility whatsoever in respect of alterations or changes which have taken place during the course of transmission of electronic data."
+        "t": "”). Our Company has taken all necessary steps to ensure that the contents of the Prospectus as appearing on this website are identical to the Prospectus submitted to SEBI. You are reminded that documents transmitted in electronic form may be altered or changed during the process of transmission and consequently, neither the Company nor any of its affiliates, directors, agents, officers, representatives, advisers, or employees accepts any liability or responsibility whatsoever in respect of alterations or changes which have taken place during the course of transmission of electronic data."
       }
     ],
     [
       {
-        "t": "The Red Herring Prospectus and the Abridged Prospectus do not constitute an offer to sell or an invitation to subscribe to the securities offered in any jurisdiction to any person to whom it is unlawful to make an offer or invitation in such jurisdiction and are not intended for distribution to, or use by, any person or entity in any jurisdiction or country where (a) distribution or use of such information would be contrary to law or regulation; or (b) the Company or any of its affiliates would by virtue of such distribution become subject to new or additional registration, licensing or other regulatory requirements. The Equity Shares have not been and will not be registered under the United States Securities Act of 1933, as amended (“",
+        "t": "The Prospectus does not constitute an offer to sell or an invitation to subscribe to the securities offered in any jurisdiction to any person to whom it is unlawful to make an offer or invitation in such jurisdiction and is not intended for distribution to, or use by, any person or entity in any jurisdiction or country where (a) distribution or use of such information would be contrary to law or regulation; or (b) the Company or any of its affiliates would by virtue of such distribution become subject to new or additional registration, licensing or other regulatory requirements. The Equity Shares have not been and will not be registered under the United States Securities Act of 1933, as amended (“",
         "j": true
       },
       {
@@ -141,39 +134,31 @@
     ],
     [
       {
-        "t": "The Red Herring Prospectus and the Abridged Prospectus do not constitute an offer to sell or an invitation to subscribe to the Equity Shares, in any jurisdiction, including India, to any person to whom it is unlawful to make an offer or invitation in such jurisdiction. Any person into whose possession the Red Herring Prospectus and the Abridged Prospectus comes is required to inform himself or herself about and to observe any such restrictions. No person outside India is eligible to Bid for Equity Shares in the Offer unless that person has received the preliminary offering memorandum for the Offer, which shall contain the selling restrictions for the Offer outside India.",
+        "t": "The Prospectus does not constitute an offer to sell or an invitation to subscribe to the Equity Shares, in any jurisdiction, including India, to any person to whom it is unlawful to make an offer or invitation in such jurisdiction. Any person into whose possession the Prospectus comes is required to inform himself or herself about and to observe any such restrictions.",
         "j": true
       }
     ],
     [
       {
-        "t": "Any potential investor should note that investment in Equity Shares involves a high degree of risk and for details relating to such risk, please see the section titled “",
-        "j": true
+        "t": "Persons outside India must have received the preliminary offering memorandum and offering memorandum for the Offer, which contain the selling restrictions for the Offer outside India. Please note that investment in Equity Shares involves a high degree of risk and for details relating to such risk, please see the section titled “"
       },
       {
         "t": "Risk Factors",
         "b": true
       },
       {
-        "t": "” of the Red Herring Prospectus. Any decision on whether to invest in the Equity Shares described in the Red Herring Prospectus of the Company, must be made solely on the basis of the Red Herring Prospectus. As there may be material changes in the draft red herring prospectus dated August 13, 2026 (the “"
-      },
-      {
-        "t": "DRHP",
-        "b": true
-      },
-      {
-        "t": "”) versus the Red Herring Prospectus, potential investors should not rely on the DRHP."
+        "t": "” of the Prospectus."
       }
     ],
     [
       {
-        "t": "Neither the Company nor any of its affiliates, directors, agents, officers, representatives, advisers, or employees will be responsible for any loss or damage that could result from interception and interpretation by any third parties of any information being made available to you through this website. The Company and its affiliates cannot and do not guarantee the accuracy, timeliness or completeness of the information being made available to you in the Red Herring Prospectus and the Abridged Prospectus beyond the date of the Red Herring Prospectus and the Abridged Prospectus, respectively. The information contained in the Red Herring Prospectus and the Abridged Prospectus may not be updated since its original publication date and may not reflect the latest updates. The Company and its affiliates will not be responsible for any loss to any person or entity caused by any shortcoming, defect or inaccuracy which may have inadvertently or otherwise crept into the website. Neither the Company, any of its affiliates nor their directors, officers and employees will be liable or have any responsibility of any kind for any loss or damage that you incur in the event of any failure or disruption of this website, or resulting from the act or omission of any other party involved in making this website or the data contained therein available to you, or from any other cause relating to your access to, inability to access, or use of the website or these materials.",
+        "t": "Neither the Company nor any of its affiliates, directors, agents, officers, representatives, advisers, or employees will be responsible for any loss or damage that could result from interception and interpretation by any third parties of any information being made available to you through this website. The Company and its affiliates cannot and do not guarantee the accuracy, timeliness or completeness of the information being made available to you in the Prospectus beyond the date of the Prospectus. The information contained in the Prospectus has not been updated since its original publication date and may not reflect the latest updates. The Company and its affiliates will not be responsible for any loss to any person or entity caused by any shortcoming, defect or inaccuracy which may have inadvertently or otherwise crept into the website. Neither the Company, any of its affiliates nor their directors, officers and employees will be liable or have any responsibility of any kind for any loss or damage that you incur in the event of any failure or disruption of this website, or resulting from the act or omission of any other party involved in making this website or the data contained therein available to you, or from any other cause relating to your access to, inability to access, or use of the website or these materials.",
         "j": true
       }
     ],
     [
       {
-        "t": "Failure to comply with this disclaimer may result in a violation of the applicable laws of India and other jurisdictions. Any other information contained in, or that can be accessed via our website does not constitute a part of the Red Herring Prospectus and the  Abridged Prospectus."
+        "t": "Failure to comply with this disclaimer may result in a violation of the applicable laws of India and other jurisdictions. Any other information contained in or that can be accessed via our website does not constitute a part of the Prospectus."
       }
     ],
     [
@@ -184,12 +169,12 @@
     ],
     [
       {
-        "t": "To access this information, you must confirm by pressing on the button marked “I Confirm” that, at the time of access you are located and resident in India. If you cannot make this confirmation, you must press the button marked “I Do Not Confirm”."
+        "t": "To access this information, you must confirm by pressing on the button marked “I Confirm” that, at the time of access, you are located and resident in India. If you cannot make this confirmation, you must press the button marked “I Do Not Confirm”."
       }
     ],
     [
       {
-        "t": "The documentation contained in these pages is posted solely to comply with Indian legal and regulatory requirements. Making the information contained herein available in electronic format does not constitute an offer to sell, the solicitation of an offer to buy, or a recommendation to buy or sell securities of the Company in the United States or in any other jurisdiction, including without limitation, India."
+        "t": "The documentation contained in these pages is posted solely to comply with Indian legal and regulatory requirements. Making the information contained herein available in electronic format does not constitute an offer to sell, the solicitation of an offer to buy, or a recommendation to buy or sell securities of the Company in the United States or in any other jurisdiction, including, without limitation, India."
       }
     ]
   ]
